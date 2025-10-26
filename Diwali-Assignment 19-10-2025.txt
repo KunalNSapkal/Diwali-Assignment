@@ -1,0 +1,204 @@
+import java.io.*;
+import java.util.*;
+
+
+class LowSalaryException extends Exception {
+    public LowSalaryException(String message) {
+        super(message);
+    }
+}
+
+
+class Employee implements Serializable {
+    int empId;
+    String name;
+    String department;
+    double salary;
+    int experience;
+
+  
+    public Employee() {
+        empId = 0;
+        name = "Unknown";
+        department = "None";
+        salary = 0.0;
+        experience = 0;
+    }
+
+    
+    public Employee(int empId, String name, String department, double salary, int experience) {
+        this.empId = empId;
+        this.name = name;
+        this.department = department;
+        this.salary = salary;
+        this.experience = experience;
+    }
+
+    public double calculateBonus() throws LowSalaryException {
+        if (salary < 10000)
+            throw new LowSalaryException("Salary too low for Employee: " + name);
+
+        if (experience >= 10)
+            return salary * 0.20;
+        else if (experience >= 5)
+            return salary * 0.10;
+        else
+            return salary * 0.05;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("EmpID: %d, Name: %s, Dept: %s, Salary: %.2f, Exp: %d years",
+                empId, name, department, salary, experience);
+    }
+}
+
+public class EmployeeTest {
+    public static void main(String[] args) {
+        try {
+          
+            List<Employee> employees = new ArrayList<>();
+            employees.add(new Employee(101, "Kunal", "IT", 15000, 6));
+            employees.add(new Employee(102, "Amit", "HR", 9500, 4)); 
+            employees.add(new Employee(103, "Riya", "Finance", 25000, 11));
+            employees.add(new Employee(104, "Sneha", "Admin", 18000, 9));
+            employees.add(new Employee(105, "Raj", "IT", 12000, 3));
+
+           
+            ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("employees.dat"));
+            oos.writeObject(employees);
+            oos.close();
+            System.out.println(" mployees serialized to 'employees.dat'");
+
+            ObjectInputStream ois = new ObjectInputStream(new FileInputStream("employees.dat"));
+            List<Employee> readEmployees = (List<Employee>) ois.readObject();
+            ois.close();
+
+            readEmployees.sort((e1, e2) -> Double.compare(e2.salary, e1.salary));
+
+         
+            System.out.println("\n Employees in descending order of salary:");
+            for (Employee e : readEmployees) {
+                System.out.println(e);
+                try {
+                    System.out.println("Bonus: ₹" + e.calculateBonus());
+                } catch (LowSalaryException ex) {
+                    System.out.println(" " + ex.getMessage());
+                }
+                System.out.println();
+            }
+
+        } catch (IOException | ClassNotFoundException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+} 
+
+
+MySQL
+
+1 
+SELECT *
+FROM (
+    SELECT 
+        empId,
+        name,
+        department,
+        salary,
+        ROW_NUMBER() OVER (PARTITION BY department ORDER BY salary DESC) AS rank_no
+    FROM Employee
+) AS ranked
+WHERE rank_no <= 5;
+
+
+2
+DELIMITER $$
+
+CREATE FUNCTION getWorkingDays(joining_date DATE)
+RETURNS INT
+DETERMINISTIC
+BEGIN
+    DECLARE total_days INT;
+    DECLARE weekends INT;
+    DECLARE working_days INT;
+
+    -- Total days between joining date and today
+    SET total_days = DATEDIFF(CURDATE(), joining_date);
+
+    -- Approximate weekends (2 per week)
+    SET weekends = FLOOR(total_days / 7) * 2;
+
+    -- Working days = total - weekends
+    SET working_days = total_days - weekends;
+
+    RETURN working_days;
+END$$
+
+DELIMITER ;
+	
+
+
+3
+DELIMITER $$
+
+CREATE PROCEDURE updateSalaryBasedOnWorkDays(IN emp_id INT)
+BEGIN
+    DECLARE join_date DATE;
+    DECLARE work_days INT;
+    DECLARE current_salary DECIMAL(10,2);
+    DECLARE new_salary DECIMAL(10,2);
+
+    -- Get employee details
+    SELECT joining_date, salary 
+    INTO join_date, current_salary
+    FROM Employee
+    WHERE empId = emp_id;
+
+    -- Get total working days using function
+    SET work_days = getWorkingDays(join_date);
+
+    -- Salary hike based on working days
+    IF work_days > 700 THEN
+        SET new_salary = current_salary * 1.20;  -- 20% hike
+    ELSEIF work_days BETWEEN 400 AND 700 THEN
+        SET new_salary = current_salary * 1.10;  -- 10% hike
+    ELSE
+        SET new_salary = current_salary * 1.05;  -- 5% hike
+    END IF;
+
+    -- Update employee record
+    UPDATE Employee
+    SET salary = new_salary
+    WHERE empId = emp_id;
+
+    SELECT CONCAT('Salary updated for Emp ID: ', emp_id, 
+                  ' | New Salary: ', new_salary, 
+                  ' | Working Days: ', work_days) AS Result;
+END$$
+
+DELIMITER ;
+
+
+
+1
+public class LongestStringLength {
+    public static void main(String[] args) {
+        // Example array of strings
+        String[] words = {"apple", "banana", "grapefruit", "kiwi", "watermelon"};
+
+        int maxLength = 0;
+
+        // Loop through each string
+        for (String word : words) {
+            if (word.length() > maxLength) {
+                maxLength = word.length();
+            }
+        }
+
+        // Display result
+        System.out.println("Length of the longest string: " + maxLength);
+    }
+}
+
+OutPut:  10
+
