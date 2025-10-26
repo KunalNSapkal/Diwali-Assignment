@@ -1,0 +1,362 @@
+1
+import java.util.Scanner;
+
+class Node {
+    int data;
+    Node next;
+
+    Node(int data) {
+        this.data = data;
+    }
+}
+
+class CircularLinkedList {
+    Node head = null;
+
+    void insertAtPosition(int data, int position) {
+        Node newNode = new Node(data);
+
+        if (head == null) {
+            newNode.next = newNode;
+            head = newNode;
+            return;
+        }
+
+        if (position == 1) { 
+            Node temp = head;
+            while (temp.next != head)
+                temp = temp.next;
+            temp.next = newNode;
+            newNode.next = head;
+            head = newNode;
+            return;
+        }
+
+        Node current = head;
+        for (int i = 1; i < position - 1 && current.next != head; i++)
+            current = current.next;
+
+        newNode.next = current.next;
+        current.next = newNode;
+    }
+
+    void deleteNode(int value) {
+        if (head == null) return;
+
+        Node current = head, prev = null;
+
+        if (head.data == value) {
+            Node temp = head;
+            while (temp.next != head)
+                temp = temp.next;
+
+            if (temp == head) { 
+                head = null;
+                return;
+            }
+
+            temp.next = head.next;
+            head = head.next;
+            return;
+        }
+
+        do {
+            prev = current;
+            current = current.next;
+        } while (current != head && current.data != value);
+
+        if (current.data == value)
+            prev.next = current.next;
+    }
+
+    void modifyNode(int oldData, int newData) {
+        if (head == null) return;
+
+        Node temp = head;
+        do {
+            if (temp.data == oldData) {
+                temp.data = newData;
+                return;
+            }
+            temp = temp.next;
+        } while (temp != head);
+    }
+
+    void display() {
+        if (head == null) {
+            System.out.println("List is empty.");
+            return;
+        }
+        Node temp = head;
+        do {
+            System.out.print(temp.data + " -> ");
+            temp = temp.next;
+        } while (temp != head);
+        System.out.println("(back to head)");
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        CircularLinkedList list = new CircularLinkedList();
+
+        list.insertAtPosition(10, 1);
+        list.insertAtPosition(20, 2);
+        list.insertAtPosition(30, 3);
+        list.insertAtPosition(40, 4);
+        list.display();
+
+        list.deleteNode(20);
+        list.display();
+
+        list.modifyNode(30, 99);
+        list.display();
+
+        sc.close();
+    }
+}
+
+
+2
+class CircularQueue {
+    int front = -1, rear = -1;
+    int[] queue;
+    int size;
+
+    CircularQueue(int size) {
+        this.size = size;
+        queue = new int[size];
+    }
+
+    boolean isFull() {
+        return (front == 0 && rear == size - 1) || (rear + 1 == front);
+    }
+
+    boolean isEmpty() {
+        return front == -1;
+    }
+
+    void enqueue(int data) {
+        if (isFull()) {
+            System.out.println("Queue is full!");
+            return;
+        }
+
+        if (front == -1) front = 0;
+        rear = (rear + 1) % size;
+        queue[rear] = data;
+    }
+
+    void dequeue() {
+        if (isEmpty()) {
+            System.out.println("Queue is empty!");
+            return;
+        }
+
+        if (front == rear) {
+            front = rear = -1;
+        } else {
+            front = (front + 1) % size;
+        }
+    }
+
+    void display() {
+        if (isEmpty()) {
+            System.out.println("Queue is empty!");
+            return;
+        }
+
+        System.out.print("Queue: ");
+        int i = front;
+        while (true) {
+            System.out.print(queue[i] + " ");
+            if (i == rear) break;
+            i = (i + 1) % size;
+        }
+        System.out.println();
+    }
+
+    public static void main(String[] args) {
+        CircularQueue cq = new CircularQueue(5);
+        cq.enqueue(10);
+        cq.enqueue(20);
+        cq.enqueue(30);
+        cq.enqueue(40);
+        cq.display();
+
+        cq.dequeue();
+        cq.display();
+    }
+}
+
+
+3
+import java.util.Arrays;
+
+public class QuickSortStrings {
+
+    static void quickSort(String[] arr, int low, int high) {
+        if (low < high) {
+            int pi = partition(arr, low, high);
+            quickSort(arr, low, pi - 1);
+            quickSort(arr, pi + 1, high);
+        }
+    }
+
+    static int partition(String[] arr, int low, int high) {
+        String pivot = arr[high];
+        int i = low - 1;
+        for (int j = low; j < high; j++) {
+            if (arr[j].compareToIgnoreCase(pivot) < 0) {
+                i++;
+                String temp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = temp;
+            }
+        }
+        String temp = arr[i + 1];
+        arr[i + 1] = arr[high];
+        arr[high] = temp;
+        return i + 1;
+    }
+
+    public static void main(String[] args) {
+        String[] arr = {"banana", "apple", "cherry", "grape", "mango"};
+        quickSort(arr, 0, arr.length - 1);
+        System.out.println("Sorted Strings: " + Arrays.toString(arr));
+    }
+}
+
+4
+class BSTNode {
+    int data;
+    BSTNode left, right;
+
+    BSTNode(int data) {
+        this.data = data;
+        left = right = null;
+    }
+}
+
+class BinarySearchTree {
+    BSTNode root;
+
+  
+    BSTNode insert(BSTNode root, int data) {
+        if (root == null) return new BSTNode(data);
+
+        if (data < root.data)
+            root.left = insert(root.left, data);
+        else if (data > root.data)
+            root.right = insert(root.right, data);
+
+        return root;
+    }
+
+    
+    BSTNode delete(BSTNode root, int key) {
+        if (root == null) return root;
+
+        if (key < root.data)
+            root.left = delete(root.left, key);
+        else if (key > root.data)
+            root.right = delete(root.right, key);
+        else {
+           
+            if (root.left == null)
+                return root.right;
+            else if (root.right == null)
+                return root.left;
+
+            
+            root.data = minValue(root.right);
+            root.right = delete(root.right, root.data);
+        }
+        return root;
+    }
+
+    int minValue(BSTNode root) {
+        int minv = root.data;
+        while (root.left != null) {
+            root = root.left;
+            minv = root.data;
+        }
+        return minv;
+    }
+
+    void inorder(BSTNode root) {
+        if (root != null) {
+            inorder(root.left);
+            System.out.print(root.data + " ");
+            inorder(root.right);
+        }
+    }
+
+    void preorder(BSTNode root) {
+        if (root != null) {
+            System.out.print(root.data + " ");
+            preorder(root.left);
+            preorder(root.right);
+        }
+    }
+
+    void postorder(BSTNode root) {
+        if (root != null) {
+            postorder(root.left);
+            postorder(root.right);
+            System.out.print(root.data + " ");
+        }
+    }
+
+    public static void main(String[] args) {
+        BinarySearchTree bst = new BinarySearchTree();
+
+        bst.root = bst.insert(bst.root, 50);
+        bst.insert(bst.root, 30);
+        bst.insert(bst.root, 70);
+        bst.insert(bst.root, 20);
+        bst.insert(bst.root, 40);
+        bst.insert(bst.root, 60);
+        bst.insert(bst.root, 80);
+
+        System.out.println("Inorder:");
+        bst.inorder(bst.root);
+        System.out.println("\nPreorder:");
+        bst.preorder(bst.root);
+        System.out.println("\nPostorder:");
+        bst.postorder(bst.root);
+
+        System.out.println("\n\nDeleting node 20...");
+        bst.root = bst.delete(bst.root, 20);
+        System.out.println("Inorder after deletion:");
+        bst.inorder(bst.root);
+    }
+}
+
+
+
+1
+
+import java.util.Scanner;
+
+public class ReverseNumber {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter an integer: ");
+        int n = sc.nextInt();
+
+        int reversed = 0;
+
+        while (n != 0) {
+            int digit = n % 10;       // Get last digit
+            reversed = reversed * 10 + digit;  // Add it to reversed
+            n = n / 10;               // Remove last digit
+        }
+
+        System.out.println("Reversed number: " + reversed);
+        sc.close();
+    }
+}
+
+Enter an integer: 1200
+Reversed number: 21
+
